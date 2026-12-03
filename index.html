@@ -8,7 +8,7 @@
     <script src="script.js" defer></script>
 </head>
 <body>
-    <!-- Brand and city search -->
+    <!-- Brand, city search and temperature unit selection -->
     <header class="site-header">
         <div class="header-inner">
             <div class="brand">
@@ -30,6 +30,12 @@
                     <button id="search-button" type="submit">جستجو</button>
                 </div>
             </form>
+
+            <!-- Change temperature units without requesting new data. -->
+            <div id="unit-switch" class="unit-switch" role="group" aria-label="واحد دما" dir="ltr">
+                <button type="button" data-unit="F" aria-label="فارنهایت" aria-pressed="false">°F</button>
+                <button type="button" data-unit="C" aria-label="سلسیوس" aria-pressed="true">°C</button>
+            </div>
         </div>
     </header>
 

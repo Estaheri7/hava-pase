@@ -73,12 +73,12 @@ h1, h2, h3, p {
     border-bottom: 1px solid var(--line);
 }
 
-/* Place the brand and search form on a single row. */
+/* Place the brand, search form and unit switch on a single row. */
 .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 32px;
+    gap: clamp(10px, 2.4vw, 32px);
     min-height: 84px;
     padding-block: 12px;
 }
@@ -182,6 +182,44 @@ input, button {
 #search-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* Group the temperature controls into a compact radar-style switch. */
+.unit-switch {
+    display: flex;
+    flex-shrink: 0;
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #0a2029;
+}
+
+/* Give both unit buttons a consistent size. */
+.unit-switch button {
+    min-width: 46px;
+    min-height: 36px;
+    padding: 5px 9px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Highlight only the currently selected unit. */
+.unit-switch button[aria-pressed="true"] {
+    color: #042128;
+    background: linear-gradient(135deg, #51f1df, #28b8b2);
+    border-color: var(--neon);
+    box-shadow: 0 0 10px #40f5df26;
+}
+
+/* Give the inactive unit a hover outline. */
+.unit-switch button[aria-pressed="false"]:hover {
+    color: var(--text);
+    border-color: var(--line);
 }
 
 /* Preserve a visible keyboard focus indicator. */
@@ -585,16 +623,26 @@ input:focus-visible, button:focus-visible {
 
 /* Stack the forecast cards below 600 pixels, as required. */
 @media (width < 600px) {
-    /* Stack the brand and the search form. */
+    /* Keep the brand and unit switch together above the search form. */
     .header-inner {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 14px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 14px 8px;
         padding-block: 16px;
     }
 
-    /* Let the search form fill the mobile header. */
+    /* Put the unit switch beside the brand on small screens. */
+    .unit-switch {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+    }
+
+    /* Let the search form fill the second row of the mobile header. */
     #search-form {
+        grid-column: 1 / -1;
+        grid-row: 2;
         max-width: none;
     }
 

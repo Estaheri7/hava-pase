@@ -9,16 +9,21 @@ const forecastList = document.getElementById("forecast-list");
 const forecastTemplate = document.getElementById("forecast-template");
 const cacheStatus = document.getElementById("cache-status");
 const cacheMessage = document.getElementById("cache-message");
+const unitSwitch = document.getElementById("unit-switch");
 
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 const FORECAST_DAYS = 7;
 const CACHE_TTL = 30 * 60 * 1000;
 const CACHE_PREFIX = "hava-pase:weather:";
+const UNIT_KEY = "hava-pase:unit";
 
 // Keep the last successfully displayed city and its complete weather response.
 let selectedCity = null;
 let weatherData = null;
+
+// Keep the display preference separate from the Celsius API response.
+let temperatureUnit = readTemperatureUnit();
 
 // Store all WMO code groups in one place for current and daily weather.
 const WEATHER_CONDITIONS = [
@@ -216,9 +221,44 @@ function weatherInfo(code, isDay = 1) {
     return condition;
 }
 
-// Format a Celsius temperature with one decimal place.
+// Restore the saved display unit, falling back to Celsius if unavailable.
+function readTemperatureUnit() {
+    try {
+        return localStorage.getItem(UNIT_KEY) === "F" ? "F" : "C";
+    } catch (error) {
+        return "C";
+    }
+}
+
+// Mark exactly one unit button as selected for styling and accessibility.
+function updateUnitButtons() {
+    for (const button of unitSwitch.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(button.dataset.unit === temperatureUnit));
+    }
+}
+
+// Save a new display unit and render the original weather without fetching it again.
+function setTemperatureUnit(unit) {
+    if (!["C", "F"].includes(unit) || unit === temperatureUnit) return;
+
+    temperatureUnit = unit;
+    try {
+        localStorage.setItem(UNIT_KEY, unit);
+    } catch (error) {
+        // The switch still works for this page if storage is unavailable.
+    }
+
+    updateUnitButtons();
+    if (selectedCity && weatherData) {
+        renderCurrentWeather(selectedCity, weatherData.current);
+        renderForecast(weatherData.daily);
+    }
+}
+
+// Convert the original Celsius value only when formatting it for display.
 function formatTemperature(value) {
-    return `${value.toFixed(1)}°C`;
+    const displayedValue = temperatureUnit === "F" ? value * 9 / 5 + 32 : value;
+    return `${displayedValue.toFixed(1)}°${temperatureUnit}`;
 }
 
 // Build a readable city label, including missing location information.
@@ -386,6 +426,13 @@ async function handleSearch(event) {
 // Render empty forecast cards until the first successful weather request.
 renderForecast();
 searchForm.addEventListener("submit", handleSearch);
+
+// Restore the switch appearance and listen for temperature unit changes.
+updateUnitButtons();
+for (const button of unitSwitch.querySelectorAll("button")) {
+    // Use the unit stored on the clicked button.
+    button.addEventListener("click", () => setTemperatureUnit(button.dataset.unit));
+}
 
 // Update the age label once per minute, without refreshing the weather.
 setInterval(updateWeatherAge, 60000);
