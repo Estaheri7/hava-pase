@@ -4,6 +4,7 @@
     --panel: #0c2630;
     --line: #285660;
     --neon: #40f5df;
+    --warning: #ffd481;
     --text: #edf8fa;
     --muted: #a4c4cb;
 }
@@ -208,6 +209,11 @@ input:focus-visible, button:focus-visible {
 /* Distinguish errors and successful city selections. */
 #status-message[data-type="error"] {
     color: #ffb6ad;
+}
+
+/* Use amber for a warning when old weather is displayed. */
+#status-message[data-type="warning"] {
+    color: var(--warning);
 }
 
 /* Use the radar accent for a successful selection. */
@@ -531,6 +537,17 @@ input:focus-visible, button:focus-visible {
 #cache-status[data-source="cache"] {
     border-color: var(--neon);
     color: var(--neon);
+}
+
+/* Distinguish stale weather from a fresh cache hit. */
+#cache-status[data-source="stale"] {
+    border-color: var(--warning);
+    color: var(--warning);
+}
+
+/* Highlight the archived reading label while stale weather is displayed. */
+.weather-card[data-source="stale"] #weather-label {
+    color: var(--warning);
 }
 
 /* Keep the small database icon aligned with the status text. */

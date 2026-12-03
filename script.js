@@ -139,7 +139,7 @@ function cacheKey(city) {
     return `${CACHE_PREFIX}${city.latitude},${city.longitude}`;
 }
 
-// Read and validate saved weather, including expired entries for later use.
+// Read and validate saved weather, including expired entries for fallback.
 function readWeatherCache(city) {
     const key = cacheKey(city);
     try {
@@ -169,6 +169,14 @@ function showWeatherSource(source, savedAt) {
     cacheStatus.dataset.source = source;
     cacheStatus.dataset.savedAt = String(savedAt);
     cacheStatus.hidden = false;
+
+    // Keep an old-data label visible beside the readings, even after another search.
+    currentCard.dataset.source = source;
+    document.getElementById("weather-label").textContent = source === "stale"
+        ? "وضعیت هوا — داده قدیمی" : "وضعیت فعلی هوا";
+    document.getElementById("forecast-heading").textContent = source === "stale"
+        ? "پیش‌بینی هفت روز — داده قدیمی" : "پیش‌بینی هفت روز آینده";
+
     updateWeatherAge();
 }
 
@@ -179,9 +187,13 @@ function updateWeatherAge() {
     const savedAt = Number(cacheStatus.dataset.savedAt);
     const minutes = Math.max(0, Math.floor((Date.now() - savedAt) / 60000));
     const age = minutes.toLocaleString("fa-IR");
-    cacheMessage.textContent = cacheStatus.dataset.source === "cache"
-        ? `از حافظه موقت — دریافت شده ${age} دقیقه پیش`
-        : `از سرویس اصلی — دریافت شده ${age} دقیقه پیش`;
+    const source = cacheStatus.dataset.source;
+    const labels = {
+        live: "از سرویس اصلی",
+        cache: "از حافظه موقت",
+        stale: "داده قدیمی — از حافظه موقت"
+    };
+    cacheMessage.textContent = `${labels[source]} — دریافت شده ${age} دقیقه پیش`;
 }
 
 // Find a condition by WMO code and use a moon for clear nights.
@@ -275,25 +287,41 @@ async function selectCity(city) {
 
     try {
         let entry = readWeatherCache(city);
+        let source = "cache";
         const cacheHit = entry !== null && Date.now() - entry.savedAt < CACHE_TTL;
 
         if (!cacheHit) {
-            const data = await fetchWeather(city);
-            entry = { savedAt: Date.now(), data };
-            writeWeatherCache(city, entry);
+            try {
+                const data = await fetchWeather(city);
+                entry = { savedAt: Date.now(), data };
+                writeWeatherCache(city, entry);
+                source = "live";
+            } catch (error) {
+                // Reuse only a validated entry for this exact location.
+                if (!entry) throw error;
+                source = "stale";
+            }
         }
 
         renderCurrentWeather(city, entry.data.current);
         renderForecast(entry.data.daily);
         selectedCity = city;
         weatherData = entry.data;
-        showWeatherSource(cacheHit ? "cache" : "live", entry.savedAt);
-        showMessage(cacheHit
-            ? `وضعیت هوای ${city.name} از حافظه موقت نمایش داده شد.`
-            : `وضعیت هوای ${city.name} دریافت شد.`, "success");
+        showWeatherSource(source, entry.savedAt);
+
+        if (source === "stale") {
+            showMessage(`دریافت هوای جدید ${city.name} ناموفق بود؛ داده قدیمی همین شهر نمایش داده شد. پیش‌بینی مربوط به زمان دریافت داده است.`, "warning");
+        } else {
+            showMessage(source === "cache"
+                ? `وضعیت هوای ${city.name} از حافظه موقت نمایش داده شد.`
+                : `وضعیت هوای ${city.name} دریافت شد.`, "success");
+        }
     } catch (error) {
-        // Keep the previous successful reading visible if the new request fails.
-        showMessage(`دریافت وضعیت هوای ${city.name} ناموفق بود. دوباره تلاش کنید.`, "error");
+        // Keep previous readings visible, but identify them as the previous result.
+        const previous = selectedCity
+            ? ` اطلاعات نمایش داده شده مربوط به آخرین نتیجه (${cityLabel(selectedCity)}) است.`
+            : "";
+        showMessage(`دریافت وضعیت هوای ${city.name} ناموفق بود. دوباره تلاش کنید.${previous}`, "error");
     } finally {
         setLoading(false);
     }
