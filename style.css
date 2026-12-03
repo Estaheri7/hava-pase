@@ -1,87 +1,605 @@
-/* Use consistent box sizing across the page. */
+/* Shared colors for the radar interface. */
+:root {
+    --background: #06151e;
+    --panel: #0c2630;
+    --line: #285660;
+    --neon: #40f5df;
+    --text: #edf8fa;
+    --muted: #a4c4cb;
+}
+
+/* Keep element dimensions predictable. */
 * {
     box-sizing: border-box;
 }
 
-/* Set the default page appearance and Persian font. */
+/* Set the Persian typography and atmospheric background. */
 body {
+    min-height: 100vh;
     margin: 0;
-    font-family: Tahoma, Arial, sans-serif;
-    background-color: #f5f5f5;
-    color: #222;
-    line-height: 1.8;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+    color: var(--text);
+    font: 15px/1.7 Tahoma, Arial, sans-serif;
+    background: radial-gradient(ellipse at 50% 35%, #123740, transparent 56%),
+                linear-gradient(#06151e, #102d3c);
 }
 
-/* Center the website header. */
+/* Draw distant mountain silhouettes without image assets. */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    inset: auto 0 0;
+    height: 24vh;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Draw the lighter, distant mountain ridge. */
+body::before {
+    background: #193c4e;
+    clip-path: polygon(0 60%, 7% 50%, 14% 64%, 25% 35%, 34% 55%,
+        45% 21%, 55% 52%, 64% 38%, 75% 65%, 86% 27%, 93% 48%,
+        100% 30%, 100% 100%, 0 100%);
+}
+
+/* Draw the darker ridge in the foreground. */
+body::after {
+    background: #081c28;
+    height: 15vh;
+    clip-path: polygon(0 55%, 13% 22%, 22% 57%, 32% 36%, 45% 69%,
+        56% 29%, 69% 52%, 81% 18%, 91% 48%, 100% 31%,
+        100% 100%, 0 100%);
+}
+
+/* Reset default heading and paragraph margins. */
+h1, h2, h3, p {
+    margin: 0;
+}
+
+/* Give all main sections consistent spacing and width. */
+.header-inner, .weather-page, .site-footer {
+    width: calc(100% - 32px);
+    max-width: 1080px;
+    margin-inline: auto;
+}
+
+/* Separate the navigation bar from the dashboard. */
 .site-header {
-    text-align: center;
-    padding: 24px 16px;
+    background: #071b24;
+    border-bottom: 1px solid var(--line);
 }
 
-/* Limit the width of the main content. */
-.weather-page {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 16px;
+/* Place the brand and search form on a single row. */
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    min-height: 84px;
+    padding-block: 12px;
 }
 
-/* Separate the main sections. */
-section {
-    margin-bottom: 24px;
+/* Align the logo and title. */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
 }
 
-/* Place the search input and button beside each other. */
+/* Color the small weather logo. */
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    color: var(--neon);
+    filter: drop-shadow(0 0 6px #40f5df55);
+}
+
+/* Emphasize the application name. */
+.brand h1 {
+    font-size: 30px;
+    line-height: 1.25;
+}
+
+/* Color the brand punctuation. */
+.brand h1 span {
+    color: var(--neon);
+}
+
+/* Keep the official assignment name visible below the brand. */
+.brand p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* Hide the form label visually but keep it accessible. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Limit the search form width on desktop. */
+#search-form {
+    flex: 1;
+    min-width: 0;
+    max-width: 510px;
+}
+
+/* Arrange the search field and button. */
 .search-row {
     display: flex;
     gap: 8px;
 }
 
-/* Apply shared styles to form controls. */
-input,
-button {
+/* Use the page font and consistent corners on form controls. */
+input, button {
     font: inherit;
-    padding: 10px 14px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+    border-radius: 9px;
+    padding: 10px 15px;
 }
 
-/* Allow the search input to fill available space. */
-input {
+/* Style the dark search field. */
+#city-input {
     flex: 1;
+    min-width: 0;
+    color: var(--text);
+    background: #0a2029;
+    border: 1px solid var(--line);
+}
+
+/* Make the search hint readable against the dark background. */
+#city-input::placeholder {
+    color: var(--muted);
+    text-align: right;
+}
+
+/* Style the turquoise search button. */
+#search-button {
+    color: #042128;
+    font-weight: bold;
+    background: linear-gradient(135deg, #51f1df, #28b8b2);
+    border: 1px solid var(--neon);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* Highlight the search button on hover. */
+#search-button:hover {
+    filter: brightness(1.12);
+}
+
+/* Visually distinguish the disabled loading state. */
+#search-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Preserve a visible keyboard focus indicator. */
+input:focus-visible, button:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 3px;
+}
+
+/* Space the dashboard sections vertically. */
+.weather-page {
+    display: grid;
+    gap: 22px;
+    padding-block: 18px 26px;
+}
+
+/* Display search feedback above the dashboard. */
+#status-message {
+    min-height: 24px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* Prepare the city selection panel for the next phase. */
+#city-selection {
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+/* Remove default bullet and indentation styles. */
+#city-results {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+}
+
+/* Separate search results. */
+#city-results li {
+    margin-top: 8px;
+}
+
+/* Style future city-selection buttons. */
+#city-results button {
+    width: 100%;
+    background: #102f39;
+    border: 1px solid var(--line);
+    color: var(--text);
+    text-align: right;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+/* Highlight a city when hovered. */
+#city-results button:hover {
+    border-color: var(--neon);
+}
+
+/* Center the radar and leave room for its outer rings. */
+.radar-stage {
+    display: grid;
+    place-items: center;
+    padding: 22px;
+    overflow: clip;
+}
+
+/* Create the circular current weather display. */
+.weather-card {
+    --card-accent: var(--neon);
+    position: relative;
+    width: min(100%, 390px);
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 34px;
+    border: 2px solid var(--card-accent);
+    border-radius: 50%;
+    text-align: center;
+    box-shadow: 0 0 25px #40f5df2e, inset 0 0 26px #40f5df18;
+}
+
+/* Use a dark blue radar background at night. */
+.weather-card.is-night {
+    background: radial-gradient(circle at 50% 28%, #103842, #061821 74%);
+}
+
+/* Use a warmer, brighter radar background during the day. */
+.weather-card.is-day {
+    --card-accent: #ffd481;
+    background: radial-gradient(circle at 50% 28%, #53512e, #13313a 76%);
+    box-shadow: 0 0 25px #ffd48133, inset 0 0 26px #ffd48118;
+}
+
+/* Draw a decorative outer ring with evenly spaced radar markings. */
+.weather-card::before {
+    content: "";
+    position: absolute;
+    inset: -19px;
+    border: 1px dashed var(--card-accent);
+    border-radius: 50%;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+/* Draw two illuminated arcs between the inner and outer rings. */
+.weather-card::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    border: 4px solid transparent;
+    border-top-color: var(--card-accent);
+    border-bottom-color: var(--card-accent);
+    border-radius: 50%;
+    transform: rotate(-24deg);
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+/* Style the small heading above the city name. */
+.section-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Display the city and country inside the radar. */
+#city-name {
+    font-size: clamp(17px, 3vw, 24px);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* Position the temperature beside its weather icon. */
+.weather-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    direction: ltr;
+    gap: 10px;
+    margin-block: 10px 4px;
+    max-width: 100%;
+}
+
+/* Size the large weather symbol. */
+#weather-symbol {
+    font-size: clamp(37px, 7vw, 64px);
+    line-height: 1.2;
+}
+
+/* Simulate a digital display with a monospace font and glow. */
+#current-temperature {
+    color: var(--card-accent);
+    font: bold clamp(30px, 5vw, 53px)/1.2 monospace;
+    letter-spacing: -0.07em;
+    text-shadow: 0 0 15px #40f5df55;
+    white-space: nowrap;
+}
+
+/* Show the weather condition in a small outlined pill. */
+#weather-condition {
+    padding: 1px 24px;
+    border: 1px solid var(--card-accent);
+    border-radius: 30px;
+    font-size: 14px;
+}
+
+/* Divide the lower part of the radar into three measurement columns. */
+.weather-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    margin: 19px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+/* Separate adjacent weather measurements. */
+.weather-details > div + div {
+    border-inline-start: 1px solid var(--line);
+}
+
+/* Color the small decorative measurement symbols. */
+.metric-symbol {
+    display: block;
+    width: 23px;
+    height: 23px;
+    margin: 0 auto 5px;
+    color: var(--card-accent);
+}
+
+/* Style the measurement labels. */
+.weather-details dt {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* Keep the measurement values readable and within each column. */
+.weather-details dd {
+    font-weight: bold;
+    font-size: 14px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Align the forecast heading and small day-count label. */
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+/* Add a turquoise marker to the forecast heading. */
+.section-heading h2 {
+    border-inline-start: 3px solid var(--neon);
+    padding-inline-start: 10px;
+    font-size: 18px;
+}
+
+/* Style the forecast count. */
+.section-heading > span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Show seven cards in one row on wide screens. */
+#forecast-list {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(5px, 1vw, 12px);
+}
+
+/* Build the individual glass-like forecast panels. */
+.forecast-card {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px 5px;
+    background: linear-gradient(155deg, #102f39, #091f29);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    text-align: center;
+}
+
+/* Highlight the current day with a neon border. */
+.forecast-card.today {
+    border-color: var(--neon);
+    box-shadow: 0 0 14px #40f5df26, inset 0 0 16px #40f5df14;
+}
+
+/* Style the forecast weekday label. */
+.forecast-card h3 {
+    font-size: clamp(11px, 1.3vw, 15px);
+    overflow-wrap: anywhere;
+}
+
+/* Size the individual weather icons. */
+.forecast-icon {
+    font-size: 32px;
+    line-height: 1.35;
+}
+
+/* Put the maximum and minimum temperatures side by side. */
+.forecast-temperatures {
+    display: flex;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
     min-width: 0;
 }
 
-/* Make the search button visually interactive. */
-button {
-    cursor: pointer;
-}
-
-/* Reserve space for application messages. */
-#status-message {
-    min-height: 28px;
-}
-
-/* Provide a basic container for the current weather. */
-.weather-card {
-    padding: 24px;
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-}
-
-/* Display weather information as label-value pairs. */
-.weather-details {
+/* Stack each temperature label over its number. */
+.forecast-temperatures > span {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    justify-items: center;
+    min-width: 0;
 }
 
-/* Remove default indentation from weather values. */
-.weather-details dd {
-    margin: 0;
+/* Display short labels above the forecast temperatures. */
+.forecast-temperatures small {
+    font-size: 10px;
+    color: var(--muted);
 }
 
-/* Keep hidden sections out of the layout. */
+/* Differentiate the maximum temperature. */
+.high bdi {
+    color: #ffd481;
+    font-weight: bold;
+}
+
+/* Differentiate the minimum temperature. */
+.low bdi {
+    color: #87dcf5;
+    font-weight: bold;
+}
+
+/* Show the mandatory precipitation probability. */
+.precipitation {
+    color: var(--muted);
+    font-size: 11px;
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+    width: 100%;
+}
+
+/* Display the source in a centered footer. */
+.site-footer {
+    margin-top: auto;
+    padding-block: 10px 22px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Hide sections until JavaScript makes them visible. */
 [hidden] {
     display: none;
+}
+
+/* Keep seven forecast cards readable on intermediate screen widths. */
+@media (min-width: 600px) and (max-width: 820px) {
+    /* Reduce the horizontal spacing within narrow cards. */
+    .forecast-temperatures {
+        gap: 4px;
+        font-size: 13px;
+    }
+
+    /* Reduce the icon size on narrow desktop layouts. */
+    .forecast-icon {
+        font-size: 27px;
+    }
+}
+
+/* Stack the forecast cards below 600 pixels, as required. */
+@media (width < 600px) {
+    /* Stack the brand and the search form. */
+    .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        padding-block: 16px;
+    }
+
+    /* Let the search form fill the mobile header. */
+    #search-form {
+        max-width: none;
+    }
+
+    /* Reduce the space between main sections. */
+    .weather-page {
+        gap: 16px;
+        padding-block: 12px 20px;
+    }
+
+    /* Leave room for the radar rings on small screens. */
+    .radar-stage {
+        padding: 20px;
+    }
+
+    /* Reduce the circular display's interior padding. */
+    .weather-card {
+        padding: 20px;
+    }
+
+    /* Make the current weather measurements compact. */
+    .weather-details {
+        margin-top: 12px;
+        padding-top: 8px;
+    }
+
+    /* Use smaller labels and values inside the mobile radar. */
+    .weather-details dt, .weather-details dd {
+        font-size: 11px;
+    }
+
+    /* Reduce the measurement icon size. */
+    .metric-symbol {
+        width: 19px;
+        height: 19px;
+    }
+
+    /* Place all seven forecast cards in a single column. */
+    #forecast-list {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    /* Arrange the content of each mobile card in a compact row. */
+    .forecast-card {
+        grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1.15fr) minmax(0, 0.85fr);
+        align-items: center;
+        gap: 6px;
+        padding: 12px 8px;
+    }
+
+    /* Keep weekday names readable on mobile. */
+    .forecast-card h3 {
+        font-size: 13px;
+    }
+
+    /* Reduce the weather icons within the mobile forecast rows. */
+    .forecast-icon {
+        font-size: 25px;
+    }
+
+    /* Reduce the space between the temperature values. */
+    .forecast-temperatures {
+        gap: 6px;
+    }
+
+    /* Remove the precipitation divider from the horizontal rows. */
+    .precipitation {
+        border: 0;
+        padding-top: 0;
+    }
 }
