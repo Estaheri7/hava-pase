@@ -613,3 +613,24 @@ input:focus-visible, button:focus-visible {
         padding-top: 0;
     }
 }
+
+/* Keep long live city names and temperatures inside the radar. */
+#city-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+/* Allow live temperature values to fit smaller circular displays. */
+@media (max-width: 380px) {
+    /* Reduce the temperature and icon sizes on the smallest screens. */
+    #current-temperature {
+        font-size: 26px;
+    }
+
+    /* Leave room for temperatures with a minus sign. */
+    #weather-symbol {
+        font-size: 32px;
+    }
+}

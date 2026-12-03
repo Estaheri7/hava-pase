@@ -44,109 +44,109 @@
         <!-- Current conditions inside the radar display -->
         <div class="radar-stage">
             <section id="current-weather" class="weather-card is-night" aria-labelledby="city-name">
-                <p class="section-label">وضعیت فعلی هوا — نمونه</p>
-                <h2 id="city-name">تبریز، ایران</h2>
+                <p class="section-label">وضعیت فعلی هوا</p>
+                <h2 id="city-name">شهر را انتخاب کنید</h2>
 
                 <div class="weather-hero">
-                    <span id="weather-symbol" aria-hidden="true">🌙</span>
-                    <p id="current-temperature" dir="ltr">0.3°C</p>
+                    <span id="weather-symbol" aria-hidden="true">◌</span>
+                    <p id="current-temperature" dir="ltr">—</p>
                 </div>
-                <p id="weather-condition">صاف</p>
+                <p id="weather-condition">در انتظار جستجو</p>
 
                 <dl class="weather-details">
                     <div>
                         <dt><svg class="metric-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 9v9" stroke-linecap="round"/></svg>دمای احساسی</dt>
-                        <dd id="feels-like" dir="ltr">-3.5°C</dd>
+                        <dd id="feels-like" dir="ltr">—</dd>
                     </div>
                     <div>
                         <dt><svg class="metric-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3C10 7 5 12 5 16a7 7 0 0 0 14 0c0-4-5-9-7-13Z"/></svg>رطوبت</dt>
-                        <dd id="humidity" dir="ltr">64%</dd>
+                        <dd id="humidity" dir="ltr">—</dd>
                     </div>
                     <div>
                         <dt><svg class="metric-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M5 16h6a3 3 0 1 1-3 3"/></svg>سرعت باد</dt>
-                        <dd id="wind-speed" dir="ltr">6.4 km/h</dd>
+                        <dd id="wind-speed" dir="ltr">—</dd>
                     </div>
                 </dl>
             </section>
         </div>
 
-        <!-- Seven sample forecast cards -->
+        <!-- Seven empty forecast cards until daily rendering is implemented -->
         <section id="forecast-section" aria-labelledby="forecast-heading">
             <div class="section-heading">
                 <h2 id="forecast-heading">پیش‌بینی هفت روز آینده</h2>
-                <span>۷ روز · نمونه</span>
+                <span>نمایش پیش‌بینی به‌زودی</span>
             </div>
             <div id="forecast-list">
                 <article class="forecast-card today">
                     <h3>امروز</h3>
-                    <span class="forecast-icon" role="img" aria-label="صاف">☀️</span>
+                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
                     <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">4°C</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">-6°C</bdi></span>
+                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
+                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
                     </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">0%</bdi></p>
+                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
                 </article>
                 <article class="forecast-card">
-                    <h3>جمعه</h3>
-                    <span class="forecast-icon" role="img" aria-label="برف">🌨️</span>
+                    <h3>—</h3>
+                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
                     <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">2°C</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">-7°C</bdi></span>
+                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
+                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
                     </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">75%</bdi></p>
+                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
                 </article>
                 <article class="forecast-card">
-                    <h3>شنبه</h3>
-                    <span class="forecast-icon" role="img" aria-label="ابری">☁️</span>
+                    <h3>—</h3>
+                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
                     <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">3°C</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">-6°C</bdi></span>
+                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
+                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
                     </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">20%</bdi></p>
+                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
                 </article>
                 <article class="forecast-card">
-                    <h3>یکشنبه</h3>
-                    <span class="forecast-icon" role="img" aria-label="کمی ابری">🌤️</span>
+                    <h3>—</h3>
+                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
                     <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">4°C</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">-5°C</bdi></span>
+                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
+                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
                     </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">10%</bdi></p>
+                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
                 </article>
                 <article class="forecast-card">
-                    <h3>دوشنبه</h3>
-                    <span class="forecast-icon" role="img" aria-label="برف">🌨️</span>
+                    <h3>—</h3>
+                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
                     <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">1°C</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">-8°C</bdi></span>
+                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
+                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
                     </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">80%</bdi></p>
+                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
                 </article>
                 <article class="forecast-card">
-                    <h3>سه‌شنبه</h3>
-                    <span class="forecast-icon" role="img" aria-label="کمی ابری">🌤️</span>
+                    <h3>—</h3>
+                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
                     <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">5°C</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">-4°C</bdi></span>
+                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
+                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
                     </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">5%</bdi></p>
+                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
                 </article>
                 <article class="forecast-card">
-                    <h3>چهارشنبه</h3>
-                    <span class="forecast-icon" role="img" aria-label="صاف">☀️</span>
+                    <h3>—</h3>
+                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
                     <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">6°C</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">-4°C</bdi></span>
+                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
+                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
                     </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">0%</bdi></p>
+                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
                 </article>
             </div>
         </section>
     </main>
 
-    <!-- Data source and cache status -->
+    <!-- Weather data source -->
     <footer class="site-footer">
-        <p>هوا پسه <span aria-hidden="true">·</span> منبع داده‌های نسخه نهایی: <bdi>Open-Meteo</bdi></p>
+        <p>هوا پسه <span aria-hidden="true">·</span> منبع داده‌های هواشناسی: <bdi>Open-Meteo</bdi></p>
     </footer>
 </body>
 </html>
