@@ -205,7 +205,17 @@ input:focus-visible, button:focus-visible {
     overflow-wrap: anywhere;
 }
 
-/* Prepare the city selection panel for the next phase. */
+/* Distinguish errors and successful city selections. */
+#status-message[data-type="error"] {
+    color: #ffb6ad;
+}
+
+/* Use the radar accent for a successful selection. */
+#status-message[data-type="success"] {
+    color: var(--neon);
+}
+
+/* Show the city selection panel when multiple places match. */
 #city-selection {
     padding: 16px;
     background: var(--panel);
@@ -225,7 +235,7 @@ input:focus-visible, button:focus-visible {
     margin-top: 8px;
 }
 
-/* Style future city-selection buttons. */
+/* Style the city-selection buttons. */
 #city-results button {
     width: 100%;
     background: #102f39;

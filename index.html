@@ -35,7 +35,7 @@
 
     <main class="weather-page">
         <!-- Search messages and multiple-city results -->
-        <p id="status-message" role="status" aria-live="polite">پیش‌نمایش طراحی — داده‌های نمونه، نه وضعیت زنده</p>
+        <p id="status-message" role="status" aria-live="polite">نام شهر را به فارسی یا انگلیسی وارد کنید.</p>
         <section id="city-selection" hidden>
             <h2>انتخاب شهر</h2>
             <ul id="city-results"></ul>
@@ -44,7 +44,7 @@
         <!-- Current conditions inside the radar display -->
         <div class="radar-stage">
             <section id="current-weather" class="weather-card is-night" aria-labelledby="city-name">
-                <p class="section-label">وضعیت فعلی هوا</p>
+                <p class="section-label">وضعیت فعلی هوا — نمونه</p>
                 <h2 id="city-name">تبریز، ایران</h2>
 
                 <div class="weather-hero">
@@ -70,11 +70,11 @@
             </section>
         </div>
 
-        <!-- Seven forecast cards: static until Phase 05 -->
+        <!-- Seven sample forecast cards -->
         <section id="forecast-section" aria-labelledby="forecast-heading">
             <div class="section-heading">
                 <h2 id="forecast-heading">پیش‌بینی هفت روز آینده</h2>
-                <span>۷ روز</span>
+                <span>۷ روز · نمونه</span>
             </div>
             <div id="forecast-list">
                 <article class="forecast-card today">
@@ -144,7 +144,7 @@
         </section>
     </main>
 
-    <!-- Data source; cache status will be implemented in Phase 06 -->
+    <!-- Data source and cache status -->
     <footer class="site-footer">
         <p>هوا پسه <span aria-hidden="true">·</span> منبع داده‌های نسخه نهایی: <bdi>Open-Meteo</bdi></p>
     </footer>
