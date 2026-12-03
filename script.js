@@ -7,10 +7,14 @@ const cityResults = document.getElementById("city-results");
 const currentCard = document.getElementById("current-weather");
 const forecastList = document.getElementById("forecast-list");
 const forecastTemplate = document.getElementById("forecast-template");
+const cacheStatus = document.getElementById("cache-status");
+const cacheMessage = document.getElementById("cache-message");
 
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 const FORECAST_DAYS = 7;
+const CACHE_TTL = 30 * 60 * 1000;
+const CACHE_PREFIX = "hava-pase:weather:";
 
 // Keep the last successfully displayed city and its complete weather response.
 let selectedCity = null;
@@ -78,23 +82,26 @@ async function fetchWeather(city) {
     }
 
     const data = await response.json();
-    const current = data.current;
-
-    // Reject incomplete current measurements before changing the display.
-    if (!current || ![
-        current.temperature_2m,
-        current.apparent_temperature,
-        current.relative_humidity_2m,
-        current.wind_speed_10m
-    ].every(Number.isFinite) || ![0, 1].includes(current.is_day)) {
+    if (!isValidWeather(data)) {
         throw new Error("Invalid weather response");
     }
 
-    if (!isValidForecast(data.daily)) {
-        throw new Error("Invalid daily forecast");
-    }
-
     return data;
+}
+
+// Validate both live and cached weather using the same rules.
+function isValidWeather(data) {
+    if (!data || !data.current) return false;
+
+    const current = data.current;
+    return [
+        current.temperature_2m,
+        current.apparent_temperature,
+        current.relative_humidity_2m,
+        current.wind_speed_10m,
+        current.weather_code
+    ].every(Number.isFinite) && [0, 1].includes(current.is_day)
+        && isValidForecast(data.daily);
 }
 
 // Verify that the forecast contains seven complete, matching daily arrays.
@@ -122,6 +129,59 @@ function isValidForecast(daily) {
 
     // Unknown numeric weather codes are valid; missing measurements are not.
     return fields.slice(1).every(field => field.every(Number.isFinite));
+}
+
+// Identify a location by its coordinates, regardless of the search language.
+function cacheKey(city) {
+    if (!Number.isFinite(city.latitude) || !Number.isFinite(city.longitude)) {
+        throw new Error("Invalid city coordinates");
+    }
+    return `${CACHE_PREFIX}${city.latitude},${city.longitude}`;
+}
+
+// Read and validate saved weather, including expired entries for later use.
+function readWeatherCache(city) {
+    const key = cacheKey(city);
+    try {
+        const entry = JSON.parse(localStorage.getItem(key));
+        if (!entry || !Number.isFinite(entry.savedAt) || entry.savedAt < 0
+            || entry.savedAt > Date.now() || !isValidWeather(entry.data)) {
+            return null;
+        }
+        return entry;
+    } catch (error) {
+        // Missing storage or corrupted JSON should not stop live requests.
+        return null;
+    }
+}
+
+// Save the complete API response with its original retrieval timestamp.
+function writeWeatherCache(city, entry) {
+    try {
+        localStorage.setItem(cacheKey(city), JSON.stringify(entry));
+    } catch (error) {
+        // Continue displaying live weather if browser storage is unavailable.
+    }
+}
+
+// Remember the provenance and original timestamp of the displayed response.
+function showWeatherSource(source, savedAt) {
+    cacheStatus.dataset.source = source;
+    cacheStatus.dataset.savedAt = String(savedAt);
+    cacheStatus.hidden = false;
+    updateWeatherAge();
+}
+
+// Refresh the displayed age without sending another API request.
+function updateWeatherAge() {
+    if (cacheStatus.hidden) return;
+
+    const savedAt = Number(cacheStatus.dataset.savedAt);
+    const minutes = Math.max(0, Math.floor((Date.now() - savedAt) / 60000));
+    const age = minutes.toLocaleString("fa-IR");
+    cacheMessage.textContent = cacheStatus.dataset.source === "cache"
+        ? `از حافظه موقت — دریافت شده ${age} دقیقه پیش`
+        : `از سرویس اصلی — دریافت شده ${age} دقیقه پیش`;
 }
 
 // Find a condition by WMO code and use a moon for clear nights.
@@ -214,12 +274,23 @@ async function selectCity(city) {
     showMessage(`در حال دریافت وضعیت هوای ${city.name}...`);
 
     try {
-        const data = await fetchWeather(city);
-        renderCurrentWeather(city, data.current);
-        renderForecast(data.daily);
+        let entry = readWeatherCache(city);
+        const cacheHit = entry !== null && Date.now() - entry.savedAt < CACHE_TTL;
+
+        if (!cacheHit) {
+            const data = await fetchWeather(city);
+            entry = { savedAt: Date.now(), data };
+            writeWeatherCache(city, entry);
+        }
+
+        renderCurrentWeather(city, entry.data.current);
+        renderForecast(entry.data.daily);
         selectedCity = city;
-        weatherData = data;
-        showMessage(`وضعیت هوای ${city.name} دریافت شد.`, "success");
+        weatherData = entry.data;
+        showWeatherSource(cacheHit ? "cache" : "live", entry.savedAt);
+        showMessage(cacheHit
+            ? `وضعیت هوای ${city.name} از حافظه موقت نمایش داده شد.`
+            : `وضعیت هوای ${city.name} دریافت شد.`, "success");
     } catch (error) {
         // Keep the previous successful reading visible if the new request fails.
         showMessage(`دریافت وضعیت هوای ${city.name} ناموفق بود. دوباره تلاش کنید.`, "error");
@@ -287,3 +358,6 @@ async function handleSearch(event) {
 // Render empty forecast cards until the first successful weather request.
 renderForecast();
 searchForm.addEventListener("submit", handleSearch);
+
+// Update the age label once per minute, without refreshing the weather.
+setInterval(updateWeatherAge, 60000);

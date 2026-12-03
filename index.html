@@ -92,8 +92,15 @@
         </section>
     </main>
 
-    <!-- Weather data source -->
+    <!-- Data source and age of the displayed weather response. -->
     <footer class="site-footer">
+        <p id="cache-status" hidden>
+            <svg class="cache-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>
+            </svg>
+            <span id="cache-message"></span>
+        </p>
         <p>هوا پسه <span aria-hidden="true">·</span> منبع داده‌های هواشناسی: <bdi>Open-Meteo</bdi></p>
     </footer>
 </body>
