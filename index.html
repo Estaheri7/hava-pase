@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>هوا پسه | هوای شهر من</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <!-- Website header -->
+    <header class="site-header">
+        <h1>هوا پسه</h1>
+        <p>هوای شهر من</p>
+    </header>
+
+    <main class="weather-page">
+
+        <!-- City search -->
+        <section class="search-section">
+            <form id="search-form" novalidate>
+                <label for="city-input">نام شهر</label>
+
+                <div class="search-row">
+                    <input
+                        type="search"
+                        id="city-input"
+                        name="city"
+                        placeholder="مثلاً تهران یا Tabriz"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button id="search-button" type="submit">
+                        جستجو
+                    </button>
+                </div>
+            </form>
+
+            <p id="status-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <!-- City search results -->
+        <section id="city-selection" hidden>
+            <h2>انتخاب شهر</h2>
+            <ul id="city-results"></ul>
+        </section>
+
+        <!-- Current weather -->
+        <section id="current-weather" class="weather-card">
+            <h2 id="city-name">هوای فعلی</h2>
+
+            <p id="weather-condition">—</p>
+            <p id="current-temperature">—</p>
+
+            <dl class="weather-details">
+                <dt>دمای احساسی</dt>
+                <dd id="feels-like">—</dd>
+
+                <dt>رطوبت</dt>
+                <dd id="humidity">—</dd>
+
+                <dt>سرعت باد</dt>
+                <dd id="wind-speed">—</dd>
+            </dl>
+        </section>
+
+        <!-- Seven-day forecast -->
+        <section id="forecast-section">
+            <h2>پیش‌بینی هفت روز آینده</h2>
+            <div id="forecast-list"></div>
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,87 @@
+/* Use consistent box sizing across the page. */
+* {
+    box-sizing: border-box;
+}
+
+/* Set the default page appearance and Persian font. */
+body {
+    margin: 0;
+    font-family: Tahoma, Arial, sans-serif;
+    background-color: #f5f5f5;
+    color: #222;
+    line-height: 1.8;
+}
+
+/* Center the website header. */
+.site-header {
+    text-align: center;
+    padding: 24px 16px;
+}
+
+/* Limit the width of the main content. */
+.weather-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+/* Separate the main sections. */
+section {
+    margin-bottom: 24px;
+}
+
+/* Place the search input and button beside each other. */
+.search-row {
+    display: flex;
+    gap: 8px;
+}
+
+/* Apply shared styles to form controls. */
+input,
+button {
+    font: inherit;
+    padding: 10px 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* Allow the search input to fill available space. */
+input {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Make the search button visually interactive. */
+button {
+    cursor: pointer;
+}
+
+/* Reserve space for application messages. */
+#status-message {
+    min-height: 28px;
+}
+
+/* Provide a basic container for the current weather. */
+.weather-card {
+    padding: 24px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+/* Display weather information as label-value pairs. */
+.weather-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+/* Remove default indentation from weather values. */
+.weather-details dd {
+    margin: 0;
+}
+
+/* Keep hidden sections out of the layout. */
+[hidden] {
+    display: none;
+}
