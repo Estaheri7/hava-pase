@@ -746,3 +746,54 @@ input:focus-visible, button:focus-visible {
         gap: 3px;
     }
 }
+
+/* Keep the recent-city row directly below the search bar. */
+#recent-cities:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    min-width: 0;
+}
+
+/* Give the recent-city heading the same quiet styling as other labels. */
+#recent-heading {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: normal;
+}
+
+/* Wrap city buttons instead of forcing horizontal scrolling. */
+#recent-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Match the recent-city buttons to the radar navigation controls. */
+#recent-list button {
+    max-width: 100%;
+    padding: 5px 14px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+/* Highlight the location whose weather is currently displayed. */
+#recent-list button[aria-pressed="true"],
+#recent-list button:hover:not(:disabled) {
+    border-color: var(--neon);
+    color: var(--neon);
+    box-shadow: 0 0 10px #40f5df26;
+}
+
+/* Prevent additional city selections while a request is in progress. */
+#recent-list button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}

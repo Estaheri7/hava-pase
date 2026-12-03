@@ -26,7 +26,7 @@
                 <label class="visually-hidden" for="city-input">نام شهر</label>
                 <div class="search-row">
                     <input type="search" id="city-input" name="city" dir="auto"
-                           placeholder="جستجوی شهر..." autocomplete="off" required>
+                           placeholder="مثلاً تهران یا Tehran" autocomplete="off" required>
                     <button id="search-button" type="submit">جستجو</button>
                 </div>
             </form>
@@ -40,6 +40,12 @@
     </header>
 
     <main class="weather-page">
+        <!-- The most recently viewed cities appear directly below the search bar. -->
+        <section id="recent-cities" aria-labelledby="recent-heading" hidden>
+            <h2 id="recent-heading">شهرهای اخیر</h2>
+            <div id="recent-list" role="group" aria-label="شهرهای اخیر"></div>
+        </section>
+
         <!-- Search messages and multiple-city results -->
         <p id="status-message" role="status" aria-live="polite">نام شهر را به فارسی یا انگلیسی وارد کنید.</p>
         <section id="city-selection" hidden>
@@ -51,7 +57,7 @@
         <div class="radar-stage">
             <section id="current-weather" class="weather-card is-night" aria-labelledby="city-name">
                 <p id="weather-label" class="section-label">وضعیت فعلی هوا</p>
-                <h2 id="city-name">شهر را انتخاب کنید</h2>
+                <h2 id="city-name">تهران، ایران</h2>
 
                 <div class="weather-hero">
                     <span id="weather-symbol" aria-hidden="true">◌</span>

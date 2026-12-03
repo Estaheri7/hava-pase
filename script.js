@@ -10,6 +10,8 @@ const forecastTemplate = document.getElementById("forecast-template");
 const cacheStatus = document.getElementById("cache-status");
 const cacheMessage = document.getElementById("cache-message");
 const unitSwitch = document.getElementById("unit-switch");
+const recentSection = document.getElementById("recent-cities");
+const recentList = document.getElementById("recent-list");
 
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
@@ -17,6 +19,19 @@ const FORECAST_DAYS = 7;
 const CACHE_TTL = 30 * 60 * 1000;
 const CACHE_PREFIX = "hava-pase:weather:";
 const UNIT_KEY = "hava-pase:unit";
+const RECENT_KEY = "hava-pase:recent";
+const RECENT_LIMIT = 5;
+
+// Use Tehran's known coordinates so the initial view does not need geocoding.
+const DEFAULT_CITY = {
+    id: 112931,
+    name: "تهران",
+    admin1: "تهران",
+    country: "ایران",
+    latitude: 35.69439,
+    longitude: 51.42151,
+    timezone: "Asia/Tehran"
+};
 
 // Keep the last successfully displayed city and its complete weather response.
 let selectedCity = null;
@@ -24,6 +39,7 @@ let weatherData = null;
 
 // Keep the display preference separate from the Celsius API response.
 let temperatureUnit = readTemperatureUnit();
+let recentCities = readRecentCities();
 
 // Store all WMO code groups in one place for current and daily weather.
 const WEATHER_CONDITIONS = [
@@ -49,6 +65,9 @@ function showMessage(message, type = "info") {
 function setLoading(loading, label = "در حال جستجو...") {
     searchButton.disabled = loading;
     searchButton.textContent = loading ? label : "جستجو";
+    for (const button of recentList.querySelectorAll("button")) {
+        button.disabled = loading;
+    }
 }
 
 // Request up to five matching cities from the geocoding API.
@@ -142,6 +161,70 @@ function cacheKey(city) {
         throw new Error("Invalid city coordinates");
     }
     return `${CACHE_PREFIX}${city.latitude},${city.longitude}`;
+}
+
+// Check whether a saved city has the information needed for a direct weather request.
+function isValidCity(city) {
+    return city && typeof city.name === "string" && city.name.trim() !== ""
+        && Number.isFinite(city.latitude) && Math.abs(city.latitude) <= 90
+        && Number.isFinite(city.longitude) && Math.abs(city.longitude) <= 180;
+}
+
+// Restore up to five distinct locations in most-recent-first order.
+function readRecentCities() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(RECENT_KEY));
+        if (!Array.isArray(saved)) return [];
+
+        const cities = [];
+        for (const city of saved) {
+            if (!isValidCity(city)) continue;
+            if (cities.some(item => cacheKey(item) === cacheKey(city))) continue;
+            cities.push(city);
+            if (cities.length === RECENT_LIMIT) break;
+        }
+        return cities;
+    } catch (error) {
+        return [];
+    }
+}
+
+// Move a successfully viewed city to the front, then save at most five cities.
+function rememberCity(city) {
+    recentCities = [city, ...recentCities.filter(item => cacheKey(item) !== cacheKey(city))]
+        .slice(0, RECENT_LIMIT);
+
+    try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(recentCities));
+    } catch (error) {
+        // Keep the history available in memory when storage is unavailable.
+    }
+
+    renderRecentCities();
+}
+
+// Display recent-city buttons that load weather directly without geocoding.
+function renderRecentCities() {
+    recentList.replaceChildren();
+    recentSection.hidden = recentCities.length === 0;
+
+    for (const city of recentCities) {
+        const button = document.createElement("button");
+        button.type = "button";
+        const sameName = recentCities.filter(item => item.name === city.name).length > 1;
+        button.textContent = sameName ? cityLabel(city) : city.name;
+        button.title = cityLabel(city);
+        button.setAttribute("aria-label", `نمایش هوای ${cityLabel(city)}`);
+        button.setAttribute("aria-pressed", String(
+            selectedCity !== null && cacheKey(selectedCity) === cacheKey(city)
+        ));
+        button.disabled = searchButton.disabled;
+        button.addEventListener("click", () => {
+            // Reuse the saved coordinates instead of searching for the name again.
+            if (!searchButton.disabled) selectCity(city);
+        });
+        recentList.appendChild(button);
+    }
 }
 
 // Read and validate saved weather, including expired entries for fallback.
@@ -348,6 +431,7 @@ async function selectCity(city) {
         selectedCity = city;
         weatherData = entry.data;
         showWeatherSource(source, entry.savedAt);
+        rememberCity(city);
 
         if (source === "stale") {
             showMessage(`دریافت هوای جدید ${city.name} ناموفق بود؛ داده قدیمی همین شهر نمایش داده شد. پیش‌بینی مربوط به زمان دریافت داده است.`, "warning");
@@ -433,6 +517,10 @@ for (const button of unitSwitch.querySelectorAll("button")) {
     // Use the unit stored on the clicked button.
     button.addEventListener("click", () => setTemperatureUnit(button.dataset.unit));
 }
+
+// Restore recent cities and load Tehran automatically on page startup.
+renderRecentCities();
+selectCity(DEFAULT_CITY);
 
 // Update the age label once per minute, without refreshing the weather.
 setInterval(updateWeatherAge, 60000);
