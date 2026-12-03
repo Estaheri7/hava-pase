@@ -5,9 +5,12 @@ const statusMessage = document.getElementById("status-message");
 const citySelection = document.getElementById("city-selection");
 const cityResults = document.getElementById("city-results");
 const currentCard = document.getElementById("current-weather");
+const forecastList = document.getElementById("forecast-list");
+const forecastTemplate = document.getElementById("forecast-template");
 
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+const FORECAST_DAYS = 7;
 
 // Keep the last successfully displayed city and its complete weather response.
 let selectedCity = null;
@@ -64,7 +67,7 @@ async function fetchWeather(city) {
         current: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
         daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
         timezone: "auto",
-        forecast_days: "7",
+        forecast_days: String(FORECAST_DAYS),
         temperature_unit: "celsius",
         wind_speed_unit: "kmh"
     });
@@ -87,7 +90,38 @@ async function fetchWeather(city) {
         throw new Error("Invalid weather response");
     }
 
+    if (!isValidForecast(data.daily)) {
+        throw new Error("Invalid daily forecast");
+    }
+
     return data;
+}
+
+// Verify that the forecast contains seven complete, matching daily arrays.
+function isValidForecast(daily) {
+    if (!daily) return false;
+
+    const fields = [
+        daily.time,
+        daily.weather_code,
+        daily.temperature_2m_max,
+        daily.temperature_2m_min,
+        daily.precipitation_probability_max
+    ];
+
+    if (!fields.every(field => Array.isArray(field) && field.length === FORECAST_DAYS)) {
+        return false;
+    }
+
+    // Confirm each date is a real YYYY-MM-DD calendar date.
+    for (const date of daily.time) {
+        if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+        const parsed = new Date(`${date}T00:00:00Z`);
+        if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return false;
+    }
+
+    // Unknown numeric weather codes are valid; missing measurements are not.
+    return fields.slice(1).every(field => field.every(Number.isFinite));
 }
 
 // Find a condition by WMO code and use a moon for clear nights.
@@ -137,6 +171,39 @@ function renderCurrentWeather(city, current) {
     currentCard.classList.toggle("is-night", current.is_day === 0);
 }
 
+// Get a Persian weekday without shifting the city's date to the browser timezone.
+function weekdayName(date) {
+    return new Date(`${date}T00:00:00Z`).toLocaleDateString("fa-IR", {
+        weekday: "long",
+        timeZone: "UTC"
+    });
+}
+
+// Create seven cards from the HTML template, with placeholders before a search.
+function renderForecast(daily = null) {
+    forecastList.replaceChildren();
+
+    for (let i = 0; i < FORECAST_DAYS; i++) {
+        const card = forecastTemplate.content.firstElementChild.cloneNode(true);
+        card.classList.toggle("today", i === 0);
+        card.querySelector("h3").textContent = i === 0 ? "امروز" : daily ? weekdayName(daily.time[i]) : "—";
+
+        if (daily) {
+            const condition = weatherInfo(daily.weather_code[i]);
+            const icon = card.querySelector(".forecast-icon");
+            icon.textContent = condition.icon;
+            icon.setAttribute("aria-label", condition.label);
+            icon.title = condition.label;
+
+            card.querySelector(".high bdi").textContent = formatTemperature(daily.temperature_2m_max[i]);
+            card.querySelector(".low bdi").textContent = formatTemperature(daily.temperature_2m_min[i]);
+            card.querySelector(".precipitation bdi").textContent = `${daily.precipitation_probability_max[i]}%`;
+        }
+
+        forecastList.appendChild(card);
+    }
+}
+
 // Load and display real weather when a city is chosen.
 async function selectCity(city) {
     cityInput.value = city.name;
@@ -149,6 +216,7 @@ async function selectCity(city) {
     try {
         const data = await fetchWeather(city);
         renderCurrentWeather(city, data.current);
+        renderForecast(data.daily);
         selectedCity = city;
         weatherData = data;
         showMessage(`وضعیت هوای ${city.name} دریافت شد.`, "success");
@@ -216,4 +284,6 @@ async function handleSearch(event) {
     }
 }
 
+// Render empty forecast cards until the first successful weather request.
+renderForecast();
 searchForm.addEventListener("submit", handleSearch);

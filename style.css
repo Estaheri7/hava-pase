@@ -517,9 +517,11 @@ input:focus-visible, button:focus-visible {
 }
 
 /* Keep seven forecast cards readable on intermediate screen widths. */
-@media (min-width: 600px) and (max-width: 820px) {
-    /* Reduce the horizontal spacing within narrow cards. */
+@media (min-width: 600px) and (max-width: 900px) {
+    /* Stack the temperature pairs inside narrow desktop cards. */
     .forecast-temperatures {
+        display: grid;
+        grid-template-columns: 1fr;
         gap: 4px;
         font-size: 13px;
     }
@@ -602,9 +604,10 @@ input:focus-visible, button:focus-visible {
         font-size: 25px;
     }
 
-    /* Reduce the space between the temperature values. */
+    /* Fit both temperature values and their units in a mobile card. */
     .forecast-temperatures {
         gap: 6px;
+        font-size: 12px;
     }
 
     /* Remove the precipitation divider from the horizontal rows. */
@@ -632,5 +635,15 @@ input:focus-visible, button:focus-visible {
     /* Leave room for temperatures with a minus sign. */
     #weather-symbol {
         font-size: 32px;
+    }
+}
+
+/* Stack temperatures on the narrowest phones so the values cannot overlap. */
+@media (max-width: 380px) {
+    /* Keep both forecast temperatures inside their allocated column. */
+    .forecast-temperatures {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 3px;
     }
 }

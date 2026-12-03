@@ -70,22 +70,15 @@
             </section>
         </div>
 
-        <!-- Seven empty forecast cards until daily rendering is implemented -->
+        <!-- The forecast cards are generated from one reusable template. -->
         <section id="forecast-section" aria-labelledby="forecast-heading">
             <div class="section-heading">
                 <h2 id="forecast-heading">پیش‌بینی هفت روز آینده</h2>
-                <span>نمایش پیش‌بینی به‌زودی</span>
+                <span>۷ روز</span>
             </div>
-            <div id="forecast-list">
-                <article class="forecast-card today">
-                    <h3>امروز</h3>
-                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
-                    <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
-                    </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
-                </article>
+            <div id="forecast-list"></div>
+
+            <template id="forecast-template">
                 <article class="forecast-card">
                     <h3>—</h3>
                     <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
@@ -93,54 +86,9 @@
                         <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
                         <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
                     </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
+                    <p class="precipitation">احتمال بارش <bdi dir="ltr">—</bdi></p>
                 </article>
-                <article class="forecast-card">
-                    <h3>—</h3>
-                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
-                    <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
-                    </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
-                </article>
-                <article class="forecast-card">
-                    <h3>—</h3>
-                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
-                    <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
-                    </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
-                </article>
-                <article class="forecast-card">
-                    <h3>—</h3>
-                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
-                    <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
-                    </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
-                </article>
-                <article class="forecast-card">
-                    <h3>—</h3>
-                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
-                    <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
-                    </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
-                </article>
-                <article class="forecast-card">
-                    <h3>—</h3>
-                    <span class="forecast-icon" role="img" aria-label="در انتظار پیش‌بینی">—</span>
-                    <div class="forecast-temperatures">
-                        <span class="high"><small>بیشینه</small><bdi dir="ltr">—</bdi></span>
-                        <span class="low"><small>کمینه</small><bdi dir="ltr">—</bdi></span>
-                    </div>
-                    <p class="precipitation">بارش <bdi dir="ltr">—</bdi></p>
-                </article>
-            </div>
+            </template>
         </section>
     </main>
 
