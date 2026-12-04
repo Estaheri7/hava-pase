@@ -61,7 +61,7 @@ h1, h2, h3, p {
 }
 
 /* Give all main sections consistent spacing and width. */
-.header-inner, .weather-page, .site-footer {
+.header-inner, .weather-page {
     width: calc(100% - 32px);
     max-width: 1080px;
     margin-inline: auto;
@@ -235,8 +235,11 @@ input:focus-visible, button:focus-visible {
     padding-block: 18px 26px;
 }
 
-/* Display search feedback above the dashboard. */
-#status-message {
+/* Center search feedback and the weather source above the radar. */
+.weather-status {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
     min-height: 24px;
     color: var(--muted);
     text-align: center;
@@ -244,7 +247,7 @@ input:focus-visible, button:focus-visible {
     overflow-wrap: anywhere;
 }
 
-/* Distinguish errors and successful city selections. */
+/* Distinguish errors from routine search messages. */
 #status-message[data-type="error"] {
     color: #ffb6ad;
 }
@@ -252,11 +255,6 @@ input:focus-visible, button:focus-visible {
 /* Use amber for a warning when old weather is displayed. */
 #status-message[data-type="warning"] {
     color: var(--warning);
-}
-
-/* Use the radar accent for a successful selection. */
-#status-message[data-type="success"] {
-    color: var(--neon);
 }
 
 /* Show the city selection panel when multiple places match. */
@@ -546,29 +544,25 @@ input:focus-visible, button:focus-visible {
     width: 100%;
 }
 
-/* Display the source in a centered footer. */
-.site-footer {
-    margin-top: auto;
-    padding-block: 10px 22px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 12px;
-}
-
 /* Show the provenance of the displayed weather in a radar-style pill. */
 #cache-status {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
     max-width: 100%;
-    margin-bottom: 12px;
-    padding: 6px 14px;
+    padding: 4px 14px;
     border: 1px solid var(--line);
     border-radius: 24px;
     background: var(--panel);
     color: var(--muted);
     overflow-wrap: anywhere;
+}
+
+/* Match the source link to the badge color. */
+#cache-status a {
+    color: inherit;
 }
 
 /* Highlight data retrieved from the local cache. */
@@ -603,6 +597,56 @@ input:focus-visible, button:focus-visible {
 /* Hide sections until JavaScript makes them visible. */
 [hidden] {
     display: none;
+}
+
+/* Fit the dashboard and forecast together on shorter desktop screens. */
+@media (min-width: 901px) and (max-height: 925px) {
+    /* Reduce vertical space around the search and dashboard. */
+    .header-inner {
+        min-height: 72px;
+        padding-block: 8px;
+    }
+
+    /* Keep the dashboard sections close without crowding their contents. */
+    .weather-page {
+        gap: 10px;
+        padding-block: 8px 10px;
+    }
+
+    /* Leave room for the radar rings around a shorter display. */
+    .radar-stage {
+        padding-block: 19px;
+    }
+
+    /* Scale the radar with the available height. */
+    .weather-card {
+        width: min(100%, clamp(310px, calc(50vh - 65px), 390px));
+        padding: 24px;
+    }
+
+    /* Fit the temperature and icon inside the smaller radar. */
+    #weather-symbol {
+        font-size: clamp(44px, 6.6vh, 64px);
+    }
+
+    /* Keep the current temperature proportional to the radar. */
+    #current-temperature {
+        font-size: clamp(36px, 5.7vh, 53px);
+    }
+
+    /* Keep the measurements within the circular border. */
+    .weather-details {
+        width: 85%;
+        margin-top: 12px;
+        padding-top: 8px;
+        line-height: 1.45;
+    }
+
+    /* Reduce the height of the forecast row. */
+    .forecast-card {
+        gap: 5px;
+        padding-block: 10px;
+    }
 }
 
 /* Keep seven forecast cards readable on intermediate screen widths. */

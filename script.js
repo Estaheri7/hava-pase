@@ -22,17 +22,6 @@ const UNIT_KEY = "hava-pase:unit";
 const RECENT_KEY = "hava-pase:recent";
 const RECENT_LIMIT = 5;
 
-// Use Tehran's known coordinates so the initial view does not need geocoding.
-const DEFAULT_CITY = {
-    id: 112931,
-    name: "تهران",
-    admin1: "تهران",
-    country: "ایران",
-    latitude: 35.69439,
-    longitude: 51.42151,
-    timezone: "Asia/Tehran"
-};
-
 // Keep the last successfully displayed city and its complete weather response.
 let selectedCity = null;
 let weatherData = null;
@@ -59,6 +48,8 @@ const WEATHER_CONDITIONS = [
 function showMessage(message, type = "info") {
     statusMessage.textContent = message;
     statusMessage.dataset.type = type;
+    // The badge provides visible confirmation while the live region announces the result.
+    statusMessage.classList.toggle("visually-hidden", type === "success");
 }
 
 // Prevent repeated searches during either API request.
@@ -80,7 +71,19 @@ async function searchCities(name) {
     }
 
     const data = await response.json();
-    return Array.isArray(data.results) ? data.results : [];
+    if (!Array.isArray(data.results)) return [];
+
+    // Remove repeated records with the same label and coordinates.
+    const citiesByLocation = new Map();
+    for (const city of data.results) {
+        if (!isValidCity(city)) continue;
+
+        const location = JSON.stringify([cityLabel(city), city.latitude, city.longitude]);
+        if (!citiesByLocation.has(location)) {
+            citiesByLocation.set(location, city);
+        }
+    }
+    return [...citiesByLocation.values()];
 }
 
 // Request current conditions and seven daily forecasts for a city.
@@ -163,7 +166,7 @@ function cacheKey(city) {
     return `${CACHE_PREFIX}${city.latitude},${city.longitude}`;
 }
 
-// Check whether a saved city has the information needed for a direct weather request.
+// Check whether a city has the information needed for a direct weather request.
 function isValidCity(city) {
     return city && typeof city.name === "string" && city.name.trim() !== ""
         && Number.isFinite(city.latitude) && Math.abs(city.latitude) <= 90
@@ -211,10 +214,11 @@ function renderRecentCities() {
     for (const city of recentCities) {
         const button = document.createElement("button");
         button.type = "button";
-        const sameName = recentCities.filter(item => item.name === city.name).length > 1;
-        button.textContent = sameName ? cityLabel(city) : city.name;
-        button.title = cityLabel(city);
-        button.setAttribute("aria-label", `نمایش هوای ${cityLabel(city)}`);
+        const sameName = recentCities.some(item => item !== city && item.name === city.name);
+        const label = cityChoiceLabel(city, recentCities);
+        button.textContent = sameName ? label : city.name;
+        button.title = label;
+        button.setAttribute("aria-label", `نمایش هوای ${label}`);
         button.setAttribute("aria-pressed", String(
             selectedCity !== null && cacheKey(selectedCity) === cacheKey(city)
         ));
@@ -344,9 +348,24 @@ function formatTemperature(value) {
     return `${displayedValue.toFixed(1)}°${temperatureUnit}`;
 }
 
-// Build a readable city label, including missing location information.
+// List the city, province and country for each location.
 function cityLabel(city) {
-    return [city.name, city.admin1 || "استان نامشخص", city.country || "کشور نامشخص"].join("، ");
+    return [
+        city.name,
+        city.admin1 || "استان نامشخص",
+        city.country || "کشور نامشخص"
+    ].join("، ");
+}
+
+// Add coordinates in Persian digits when two locations have the same label.
+function cityChoiceLabel(city, cities) {
+    const label = cityLabel(city);
+    if (!cities.some(item => item !== city && cityLabel(item) === label)) return label;
+
+    const options = { useGrouping: false, maximumFractionDigits: 20 };
+    const latitude = city.latitude.toLocaleString("fa-IR", options);
+    const longitude = city.longitude.toLocaleString("fa-IR", options);
+    return `${label} — عرض ${latitude}، طول ${longitude}`;
 }
 
 // Update the radar using the selected city and its current measurements.
@@ -459,7 +478,7 @@ function showCityResults(cities) {
         const item = document.createElement("li");
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = cityLabel(city);
+        button.textContent = cityChoiceLabel(city, cities);
         button.addEventListener("click", () => {
             // Ignore additional clicks while weather is being requested.
             if (!searchButton.disabled) selectCity(city);
@@ -518,9 +537,8 @@ for (const button of unitSwitch.querySelectorAll("button")) {
     button.addEventListener("click", () => setTemperatureUnit(button.dataset.unit));
 }
 
-// Restore recent cities and load Tehran automatically on page startup.
+// Restore recent cities so the user can select one without searching again.
 renderRecentCities();
-selectCity(DEFAULT_CITY);
 
 // Update the age label once per minute, without refreshing the weather.
 setInterval(updateWeatherAge, 60000);

@@ -26,7 +26,7 @@
                 <label class="visually-hidden" for="city-input">نام شهر</label>
                 <div class="search-row">
                     <input type="search" id="city-input" name="city" dir="auto"
-                           placeholder="مثلاً تهران یا Tehran" autocomplete="off" required>
+                           placeholder="مثلاً تهران" autocomplete="off" required>
                     <button id="search-button" type="submit">جستجو</button>
                 </div>
             </form>
@@ -46,8 +46,20 @@
             <div id="recent-list" role="group" aria-label="شهرهای اخیر"></div>
         </section>
 
-        <!-- Search messages and multiple-city results -->
-        <p id="status-message" role="status" aria-live="polite">نام شهر را به فارسی یا انگلیسی وارد کنید.</p>
+        <!-- Search feedback and the source of the displayed weather. -->
+        <div class="weather-status">
+            <p id="status-message" role="status" aria-live="polite">نام شهر را به فارسی یا انگلیسی وارد کنید.</p>
+            <p id="cache-status" hidden>
+                <svg class="cache-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                    <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>
+                </svg>
+                <span id="cache-message"></span>
+                <a href="https://open-meteo.com/" dir="ltr">Open-Meteo</a>
+            </p>
+        </div>
+
+        <!-- Let the user choose between multiple matching cities. -->
         <section id="city-selection" hidden>
             <h2>انتخاب شهر</h2>
             <ul id="city-results"></ul>
@@ -57,7 +69,7 @@
         <div class="radar-stage">
             <section id="current-weather" class="weather-card is-night" aria-labelledby="city-name">
                 <p id="weather-label" class="section-label">وضعیت فعلی هوا</p>
-                <h2 id="city-name">تهران، ایران</h2>
+                <h2 id="city-name">شهر را انتخاب کنید</h2>
 
                 <div class="weather-hero">
                     <span id="weather-symbol" aria-hidden="true">◌</span>
@@ -103,17 +115,5 @@
             </template>
         </section>
     </main>
-
-    <!-- Data source and age of the displayed weather response. -->
-    <footer class="site-footer">
-        <p id="cache-status" hidden>
-            <svg class="cache-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <ellipse cx="12" cy="5" rx="8" ry="3"/>
-                <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>
-            </svg>
-            <span id="cache-message"></span>
-        </p>
-        <p>هوا پسه <span aria-hidden="true">·</span> منبع داده‌های هواشناسی: <bdi>Open-Meteo</bdi></p>
-    </footer>
 </body>
 </html>
